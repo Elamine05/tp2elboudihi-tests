@@ -10,11 +10,17 @@ import dev.langchain4j.agent.tool.Tool;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Scanner;
 import java.net.URI;
 
 public class MeteoTool {
+
+    // ==========================================
+    // OUTIL 1 : PREVISIONS METEO
+    // ==========================================
 
     @Tool("""
     Retourne true si la probabilité d'avoir de la pluie pour la ville dont on donne la latitude et la longitude
@@ -91,6 +97,71 @@ public class MeteoTool {
             // En cas d'erreur, on considère qu'on ne peut pas déterminer la météo
             throw new RuntimeException("Erreur lors de la récupération de la météo pour ("
                     + latitude + ", " + longitude + ") : " + e.getMessage());
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    // ==========================================
+    // OUTIL 2 : GEOLOCALISATION
+    // ==========================================
+
+    @Tool("""
+    Retourne les coordonnées géographiques d'une ville à partir de son nom.
+    Le premier élément du tableau retourné est la latitude.
+    Le deuxième élément est la longitude.
+    Utiliser cet outil pour obtenir les coordonnées nécessaires
+    avant d'appeler l'outil de prévisions météorologiques.
+    """)
+    public double[] getCoordonnees(
+            @P(value="Nom de la ville à géolocaliser", name="ville") String ville) {
+
+        try {
+            String baseUrl = "https://geocoding-api.open-meteo.com/v1/search?name=";
+            String encodedVille = URLEncoder.encode(ville, StandardCharsets.UTF_8);
+            String apiUri = baseUrl + encodedVille;
+
+            HttpURLConnection connection = (HttpURLConnection) new URI(apiUri).toURL().openConnection();
+            connection.setRequestMethod("GET");
+
+            Scanner scanner = new Scanner(connection.getInputStream(), StandardCharsets.UTF_8);
+            String response = scanner.useDelimiter("\\A").next();
+            scanner.close();
+
+            // System.out.println("Réponse de l'API de géocodage : " + response);
+
+            // Parser la réponse JSON qui a le format suivant :
+            // (On prend la première correspondance trouvée pour la ville et on retourne ses coordonnées)
+            // {
+            //  "results": [
+            //    {
+            //      "id": 3169070,
+            //      "name": "Rome",
+            //      "latitude": 41.89193,
+            //      "longitude": 12.51133,
+
+            Gson gson = new Gson();
+            JsonObject jsonResponse = gson.fromJson(response, JsonObject.class);
+
+            // Récupérer le tableau "results"
+            if (jsonResponse.has("results")) {
+                JsonArray results = jsonResponse.getAsJsonArray("results");
+
+                if (!results.isEmpty()) {
+                    // Récupérer le 1er élément du tableau results
+                    JsonObject premierResultat = results.get(0).getAsJsonObject();
+
+                    double latitude = premierResultat.get("latitude").getAsDouble();
+                    double longitude = premierResultat.get("longitude").getAsDouble();
+
+                    return new double[]{latitude, longitude};
+                }
+            }
+
+            throw new RuntimeException("Aucune coordonnée trouvée pour la ville : " + ville);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Erreur lors de la récupération des coordonnées pour la ville : " + ville, e);
         } catch (URISyntaxException e) {
             throw new RuntimeException(e);
         }
