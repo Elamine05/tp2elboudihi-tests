@@ -12,6 +12,10 @@ import java.util.Locale;
 
 public class Test4Embeddings {
 
+    // false : tester uniquement Gemini
+    // true  : tester les deux modèles
+    private static final boolean TESTER_MODELE_LOCAL = true;
+
     public static void main(String[] args) {
 
         String[][] phrases = {
@@ -41,17 +45,23 @@ public class Test4Embeddings {
                 }
         };
 
-        // Première partie : modèle local
+        // ==========================================
+        // PARTIE 1 : MODELE LOCAL BGE
+        // ==========================================
 
-        EmbeddingModel modeleLocal =
-                new BgeSmallEnV15EmbeddingModel();
+        if (TESTER_MODELE_LOCAL) {
 
-        System.out.println("===== MODELE LOCAL BGE =====");
+            EmbeddingModel modeleLocal =
+                    new BgeSmallEnV15EmbeddingModel();
 
-        comparerPhrases(modeleLocal, phrases);
+            System.out.println("MODELE LOCAL BGE ");
 
+            comparerPhrases(modeleLocal, phrases);
+        }
 
-        // Deuxième partie : modèle externe Gemini
+        // ==========================================
+        // PARTIE 2 : MODELE EXTERNE GEMINI
+        // ==========================================
 
         String llmKey = System.getenv("GEMINI_KEY");
 
@@ -68,12 +78,14 @@ public class Test4Embeddings {
                                 GoogleGenAiEmbeddingModel
                                         .TaskTypeEnum.SEMANTIC_SIMILARITY
                         )
-                        .timeout(Duration.ofMillis(100))
+                        .timeout(Duration.ofSeconds(30))
                         .build();
 
-        System.out.println("\n===== MODELE EXTERNE GEMINI =====");
+        System.out.println("\nMODELE EXTERNE GEMINI ");
 
         comparerPhrases(modeleGoogle, phrases);
+
+        System.out.println("\nTEST TERMINE ");
     }
 
     private static void comparerPhrases(
@@ -85,6 +97,12 @@ public class Test4Embeddings {
             String phrase1 = phrases[i][0];
             String phrase2 = phrases[i][1];
 
+            System.out.println("\nCouple " + (i + 1));
+            System.out.println("Phrase 1 : " + phrase1);
+            System.out.println("Phrase 2 : " + phrase2);
+
+            System.out.println("Calcul des embeddings en cours...");
+
             Embedding embedding1 =
                     modele.embed(phrase1).content();
 
@@ -95,10 +113,6 @@ public class Test4Embeddings {
                     embedding1,
                     embedding2
             );
-
-            System.out.println("\nCouple " + (i + 1));
-            System.out.println("Phrase 1 : " + phrase1);
-            System.out.println("Phrase 2 : " + phrase2);
 
             System.out.printf(
                     Locale.US,
