@@ -61,6 +61,13 @@
             <artifactId>langchain4j-easy-rag</artifactId>
         </dependency>
 
+        <!-- Gson : Test 7 - API Open-Meteo -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.15.0</version>
+        </dependency>
+
     </dependencies>
 
 </project>
