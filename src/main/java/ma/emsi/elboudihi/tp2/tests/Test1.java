@@ -27,6 +27,7 @@ public class Test1 {
         System.out.println("===== QUESTION SIMPLE =====");
 
         String question1 = "Quelle est la capitale du Maroc ?";
+        //String question1 = "Comment s'appelle le chat de Pierre ?";
         String reponse1 = model.chat(question1);
 
         System.out.println("Question : " + question1);

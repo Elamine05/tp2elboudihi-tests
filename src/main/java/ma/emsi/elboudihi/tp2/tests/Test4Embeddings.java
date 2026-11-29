@@ -3,7 +3,10 @@ package ma.emsi.elboudihi.tp2.tests;
 
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.embedding.onnx.bgesmallenv15.BgeSmallEnV15EmbeddingModel;
+
+// Import desactive pour eviter le conflit avec Easy RAG.
+// import dev.langchain4j.model.embedding.onnx.bgesmallenv15.BgeSmallEnV15EmbeddingModel;
+
 import dev.langchain4j.model.google.genai.GoogleGenAiEmbeddingModel;
 import dev.langchain4j.store.embedding.CosineSimilarity;
 
@@ -12,9 +15,7 @@ import java.util.Locale;
 
 public class Test4Embeddings {
 
-    // false : tester uniquement Gemini
-    // true  : tester les deux modèles
-    private static final boolean TESTER_MODELE_LOCAL = true;
+    // private static final boolean TESTER_MODELE_LOCAL = true;
 
     public static void main(String[] args) {
 
@@ -49,6 +50,11 @@ public class Test4Embeddings {
         // PARTIE 1 : MODELE LOCAL BGE
         // ==========================================
 
+        // Modele local valide dans le Test 4.
+        // Code conserve en commentaire suite a
+        // l'ajout de la dependance Easy RAG.
+
+        /*
         if (TESTER_MODELE_LOCAL) {
 
             EmbeddingModel modeleLocal =
@@ -58,6 +64,7 @@ public class Test4Embeddings {
 
             comparerPhrases(modeleLocal, phrases);
         }
+        */
 
         // ==========================================
         // PARTIE 2 : MODELE EXTERNE GEMINI
